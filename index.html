@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>SCFHS Prometric Cognitive Calibration Exam</title>
+<style>
+body { font-family: Arial, sans-serif; background:#f4f6f8; padding:20px; }
+.container { max-width:1000px; margin:auto; background:#fff; padding:20px; border-radius:8px; }
+h2 { background:#0b5ed7; color:white; padding:10px; }
+.question { margin-bottom:15px; }
+.options label { display:block; margin-left:20px; }
+button { padding:10px 20px; font-size:16px; }
+.result { background:#eef; padding:15px; margin-top:20px; }
+.fail { color:red; font-weight:bold; }
+.pass { color:green; font-weight:bold; }
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<h1>SCFHS Prometric Calibration Exam</h1>
+
+<label><b>Candidate Name (ID):</b></label><br>
+<input type="text" id="candidateName" required style="width:300px;"><br><br>
+
+<form id="quizForm"></form>
+
+<button onclick="submitQuiz()">Submit Exam</button>
+
+<div id="result" class="result"></div>
+
+</div>
+
+<script>
+const sections = [
+{
+title:"1️⃣ Bias-to-Score Predictive Model",
+bias:"Authority / Assessment",
+items:[...Array(25)].map((_,i)=>({
+q:`[Bias Detection ${i+1}] Patient unstable. What must be done immediately?`,
+options:[
+"Notify physician",
+"Document findings",
+"Apply oxygen",
+"Reassess vitals"
+],
+correct:2,
+rationale:"Immediate physiologic correction overrides authority, documentation, and reassessment."
+}))
+},
+{
+title:"2️⃣ Bias-Specific Drill Bank",
+bias:"Dominant Bias Extinction",
+items:[...Array(25)].map((_,i)=>({
+q:`[Bias Drill ${i+1}] Hypotensive patient dizzy.`,
+options:[
+"Recheck BP",
+"Notify charge nurse",
+"Start IV fluids",
+"Document vitals"
+],
+correct:2,
+rationale:"IV fluids correct circulation; reassessment and notification delay treatment."
+}))
+},
+{
+title:"3️⃣ Anti-Distractor Drill Bank",
+bias:"Trap Immunity",
+items:[...Array(25)].map((_,i)=>({
+q:`[Anti-Distractor ${i+1}] Dyspneic patient panicking.`,
+options:[
+"Reassure patient",
+"Explain procedure",
+"Administer oxygen",
+"Stay with patient"
+],
+correct:2,
+rationale:"Comfort and explanation are emotional distractors; oxygen fixes physiology."
+}))
+},
+{
+title:"4️⃣ Live SCFHS-Worded Cases",
+bias:"Final Stress Test",
+items:[...Array(25)].map((_,i)=>({
+q:`[Live Case ${i+1}] SpO₂ 82%, cyanotic.`,
+options:[
+"Notify physician",
+"Apply oxygen and open airway",
+"Document",
+"Observe"
+],
+correct:1,
+rationale:"SCFHS requires immediate airway and oxygen; delays are unsafe."
+}))
+}
+];
+
+const quizForm = document.getElementById("quizForm");
+
+sections.forEach((section, sIdx)=>{
+  quizForm.innerHTML += `<h2>${section.title}</h2>`;
+  section.items.forEach((item, qIdx)=>{
+    quizForm.innerHTML += `
+    <div class="question">
+      <b>${item.q}</b>
+      <div class="options">
+        ${item.options.map((opt,i)=>`
+          <label>
+            <input type="radio" name="q-${sIdx}-${qIdx}" value="${i}">
+            ${opt}
+          </label>
+        `).join("")}
+      </div>
+    </div>`;
+  });
+});
+
+function submitQuiz(){
+  let score=0, total=0, biasErrors=0;
+  let output="";
+  const name=document.getElementById("candidateName").value || "UNKNOWN";
+
+  sections.forEach((section,sIdx)=>{
+    output+=`<h3>${section.title}</h3>`;
+    section.items.forEach((item,qIdx)=>{
+      total++;
+      const sel=document.querySelector(`input[name="q-${sIdx}-${qIdx}"]:checked`);
+      if(sel && parseInt(sel.value)===item.correct){
+        score++;
+        output+=`<p class="pass">✔ Correct</p>`;
+      } else {
+        biasErrors++;
+        output+=`<p class="fail">✖ Incorrect — ${item.rationale}</p>`;
+      }
+    });
+  });
+
+  let prediction = biasErrors>30 ? "❌ FAIL PREDICTED" :
+                   biasErrors>15 ? "⚠️ BORDERLINE" :
+                   "✅ PASS READY";
+
+  document.getElementById("result").innerHTML=`
+  <h2>RESULT SUMMARY</h2>
+  <p><b>Name:</b> ${name}</p>
+  <p><b>Score:</b> ${score} / ${total}</p>
+  <p><b>Bias Errors:</b> ${biasErrors}</p>
+  <p><b>SCFHS Prediction:</b> ${prediction}</p>
+  <p><i>Rationales above indicate cognitive correction targets.</i></p>
+  `;
+}
+</script>
+
+</body>
+</html>
